@@ -1,0 +1,410 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>net8.0-android</TargetFrameworks>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>ArtsMartiauxApprentissage</RootNamespace>
+        <UseMaui>true</UseMaui>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+
+        <MauiSplashScreenColor>#512BD4</MauiSplashScreenColor>
+
+        <!-- Display Version -->
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- App Icon -->
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+
+        <!-- Splash Screen -->
+        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+
+        <!-- Images -->
+        <MauiImage Include="Resources\Images\*" />
+        <MauiImage Update="Resources\Images\dotnet_bot.svg" BaseSize="168,208" />
+
+        <!-- Custom Fonts -->
+        <MauiFont Include="Resources\Fonts\*" />
+
+        <!-- Raw Assets (Vidéos) -->
+        <MauiAsset Include="Resources\Raw\*.mp4" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Maui" Version="7.0.1" />
+        <PackageReference Include="CommunityToolkit.Maui.MediaElement" Version="2.0.0" />
+    </ItemGroup>
+    
+</Project>using CommunityToolkit.Maui;
+using Microsoft.Extensions.Logging;
+
+namespace ArtsMartiauxApprentissage;
+
+public static class MauiProgram
+{
+	public static MauiApp CreateMauiApp()
+	{
+		var builder = MauiApp.CreateBuilder();
+		builder
+			.UseMauiApp<App>()
+			.UseMauiCommunityToolkitMediaElement()
+			.ConfigureFonts(fonts =>
+			{
+				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+			});
+
+#if DEBUG
+		builder.Logging.AddDebug();
+#endif
+
+		return builder.Build();
+	}
+}<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:ArtsMartiauxApprentissage"
+             x:Class="ArtsMartiauxApprentissage.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>namespace ArtsMartiauxApprentissage;
+
+public partial class App : Application
+{
+	public App()
+	{
+		InitializeComponent();
+		MainPage = new AppShell();
+	}
+}<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="ArtsMartiauxApprentissage.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:ArtsMartiauxApprentissage.Views"
+    Shell.FlyoutBehavior="Disabled">
+
+    <ShellContent
+        Title="Accueil"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+</ShellContent>
+</Shell>namespace ArtsMartiauxApprentissage;
+
+public partial class AppShell : Shell
+{
+	public AppShell()
+	{
+		InitializeComponent();
+	}
+}namespace ArtsMartiauxApprentissage.Models;
+
+public class Technique
+{
+    public int Id { get; set; }
+    public string Nom { get; set; } = string.Empty;
+    public string Style { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string VideoPath { get; set; } = string.Empty;
+    public string Difficulte { get; set; } = string.Empty;
+}using ArtsMartiauxApprentissage.Models;
+
+namespace ArtsMartiauxApprentissage.Services;
+
+public static class DataService
+{
+    public static List<Technique> GetTechniques()
+    {
+        return new List<Technique>
+        {
+            new Technique
+            {
+                Id = 1,
+                Nom = "Mawashi Geri",
+                Style = "Karate",
+                Description = "Coup de pied circulaire latéral. Exécutez avec rotation des hanches pour plus de puissance.",
+                VideoPath = "mawashi_geri.mp4", // Dans Resources/Raw/
+                Difficulte = "Intermédiaire"
+            },
+            new Technique
+            {
+                Id = 2,
+                Nom = "Uchi Mata",
+                Style = "Judo",
+                Description = "Projection par levé de cuisse intérieure. Attrapez la manche et le col, pivotez et levez la jambe.",
+                VideoPath = "uchi_mata.mp4",
+                Difficulte = "Avancé"
+            },
+            new Technique
+            {
+                Id = 3,
+                Nom = "Dollyo Chagi",
+                Style = "Taekwondo",
+                Description = "Coup de pied rotatif. Tournez sur le pied d'appui et frappez avec l'arête du pied.",
+                VideoPath = "dollyo_chagi.mp4", // Ajoute ta vidéo ici
+                Difficulte = "Débutant"
+            }
+        };
+    }
+
+    public static List<string> GetStyles()
+    {
+        return new List<string> { "Karate", "Judo", "Taekwondo", "Kung Fu", "Boxe Thaï", "Jiu-Jitsu Brésilien" };
+    }
+}<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ArtsMartiauxApprentissage.Views.MainPage"
+             Title="Dojo Mobile"
+             BackgroundColor="#f8f9fa">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20" VerticalOptions="Center">
+
+            <Image Source="dotnet_bot.png" 
+                   SemanticProperties.Description="Cute dot net bot waving hi to you!"
+                   HeightRequest="200" 
+                   HorizontalOptions="Center" />
+
+            <Label Text="Bienvenue dans ton Dojo Mobile !"
+                   FontSize="24"
+                   HorizontalOptions="Center"
+                   FontAttributes="Bold"
+                   TextColor="#333" />
+
+            <Label Text="Apprends les arts martiaux où que tu sois 🥋"
+                   FontSize="16"
+                   HorizontalOptions="Center"
+                   TextColor="Gray" />
+
+            <Button Text="Choisir un style"
+                    Clicked="OnStyleClicked"
+                    BackgroundColor="#D4380D"
+                    TextColor="White"
+                    CornerRadius="10"
+                    HeightRequest="50"
+                    FontAttributes="Bold" />
+
+            <Button Text="Technique du jour"
+                    Clicked="OnTechniqueDuJourClicked"
+                    BackgroundColor="#0891B2"
+                    TextColor="White"
+                    CornerRadius="10"
+                    HeightRequest="50"
+                    FontAttributes="Bold" />
+
+            <Button Text="Ma progression"
+                    Clicked="OnProgressionClicked"
+                    BackgroundColor="#389E0D"
+                    TextColor="White"
+                    CornerRadius="10"
+                    HeightRequest="50"
+                    FontAttributes="Bold" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>using ArtsMartiauxApprentissage.Services;
+
+namespace ArtsMartiauxApprentissage.Views;
+
+public partial class MainPage : ContentPage
+{
+    public MainPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnStyleClicked(object sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new StylesPage());
+    }
+
+    private async void OnTechniqueDuJourClicked(object sender, EventArgs e)
+    {
+        var techniques = DataService.GetTechniques();
+        if (techniques.Any())
+        {
+            var random = new Random().Next(techniques.Count);
+            await Navigation.PushAsync(new TechniqueDetailPage(techniques[random]));
+        }
+        else
+        {
+            await DisplayAlert("Info", "Ajoute des techniques dans DataService !", "OK");
+        }
+    }
+
+    private async void OnProgressionClicked(object sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new ProgressionPage());
+    }
+}<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ArtsMartiauxApprentissage.Views.StylesPage"
+             Title="Styles d'Arts Martiaux">
+
+    <CollectionView x:Name="StylesCollectionView" 
+                    SelectionMode="Single"
+                    SelectionChanged="OnStyleSelected">
+        <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <Grid Padding="15" BackgroundColor="#f0f0f0" Margin="5" CornerRadius="10">
+                    <Label Text="{Binding}" 
+                           FontSize="18" 
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           FontAttributes="Bold" />
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+
+</ContentPage>using ArtsMartiauxApprentissage.Services;
+
+namespace ArtsMartiauxApprentissage.Views;
+
+public partial class StylesPage : ContentPage
+{
+    public StylesPage()
+    {
+        InitializeComponent();
+        StylesCollectionView.ItemsSource = DataService.GetStyles();
+    }
+
+    private async void OnStyleSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is string selectedStyle)
+        {
+            await DisplayAlert("Style sélectionné", $"Techniques pour {selectedStyle} à venir !", "OK");
+            // TODO: Naviguer vers une page de techniques par style
+        }
+    }
+}<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="ArtsMartiauxApprentissage.Views.TechniqueDetailPage"
+             Title="Détail Technique">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="15" Padding="20">
+
+            <Label Text="{Binding Nom}" 
+                   FontSize="24" 
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Label Text="{Binding Style}" 
+                   FontSize="16" 
+                   TextColor="Gray"
+                   HorizontalOptions="Center" />
+
+            <Label Text="{Binding Description}" 
+                   FontSize="14" 
+                   LineBreakMode="WordWrap" />
+
+            <toolkit:MediaElement x:Name="VideoPlayer"
+                                  Source="{Binding VideoPath}"
+                                  ShouldAutoPlay="False"
+                                  ShouldShowPlaybackControls="True"
+                                  HeightRequest="250"
+                                  BackgroundColor="Black" />
+
+            <Label Text="{Binding Difficulte}" 
+                   FontSize="16" 
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Button Text="Rejouer la vidéo"
+                    Clicked="OnReplayClicked"
+                    BackgroundColor="#D4380D"
+                    TextColor="White"
+                    CornerRadius="10" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>using ArtsMartiauxApprentissage.Models;
+
+namespace ArtsMartiauxApprentissage.Views;
+
+public partial class TechniqueDetailPage : ContentPage
+{
+    public TechniqueDetailPage(Technique technique)
+    {
+        InitializeComponent();
+        BindingContext = technique;
+    }
+
+    private void OnReplayClicked(object sender, EventArgs e)
+    {
+        VideoPlayer.Position = TimeSpan.Zero;
+        VideoPlayer.Play();
+    }
+}<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ArtsMartiauxApprentissage.Views.ProgressionPage"
+             Title="Ma Progression">
+
+    <VerticalStackLayout Spacing="20" Padding="20">
+
+        <Label Text="Ton avancement"
+               FontSize="24"
+               HorizontalOptions="Center"
+               FontAttributes="Bold" />
+
+        <ProgressBar Progress="0.5" 
+                     ProgressColor="#389E0D"
+                     BackgroundColor="LightGray"
+                     HeightRequest="10"
+                     HorizontalOptions="Center"
+                     WidthRequest="200" />
+
+        <Label Text="50% complété - 5/10 techniques maîtrisées"
+               FontSize="16"
+               HorizontalOptions="Center"
+               TextColor="Gray" />
+
+        <Button Text="Marquer une technique comme apprise"
+                Clicked="OnMarkLearned"
+                BackgroundColor="#389E0D"
+                TextColor="White"
+                CornerRadius="10" />
+
+    </VerticalStackLayout>
+
+</ContentPage>namespace ArtsMartiauxApprentissage.Views;
+
+public partial class ProgressionPage : ContentPage
+{
+    public ProgressionPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnMarkLearned(object sender, EventArgs e)
+    {
+        await DisplayAlert("Succès", "Technique marquée comme apprise ! 🎉", "OK");
+        // TODO: Intégrer SQLite pour vrai suivi
+    }
+}<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:allowBackup="true" android:icon="@mipmap/appicon" android:supportsRtl="true"></application>
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+</manifest>
